@@ -1,0 +1,1923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GREP Services — Fintech & Agent Liquidity Platform</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root {
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --ink: #0f172a;
+  --mute: #475569;
+  --line: #cbd5e1;
+  --brand: #005eb8;
+  --brand-dark: #004488;
+  --eco: #0d8a4e;
+  --eco-bg: #e7f6ee;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --bad: #b91c1c;
+  --bad-bg: #fee2e2;
+  --radius: 12px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14.5px/1.5 "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 600;
+}
+.header-inner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 800;
+  font-size: 1.12rem;
+}
+.logo-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand), var(--eco));
+}
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 18px 16px 56px;
+}
+.narrow { max-width: 680px; margin: 0 auto; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+h1 { margin: 0 0 6px; font-size: 1.38rem; font-weight: 800; }
+h2 { margin: 0 0 10px; font-size: 1.15rem; font-weight: 800; }
+h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
+.meta { color: var(--mute); font-size: 0.84rem; }
+
+.dash-grid { display: grid; gap: 12px; margin-top: 14px; }
+.dash-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  color: var(--ink);
+  font: inherit;
+  box-shadow: var(--shadow);
+}
+.dash-card:hover { border-color: var(--brand); }
+.dash-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.ic-blue { background: rgba(0, 94, 184, 0.12); color: var(--brand); }
+.ic-green { background: var(--eco-bg); color: var(--eco); }
+
+label { display: block; font-weight: 700; font-size: 0.84rem; margin: 10px 0 4px; }
+input, select, textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font: inherit;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 760px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 540px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+
+.btn {
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
+.btn-eco { background: var(--eco); border-color: var(--eco); color: #fff; }
+.btn-danger { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.btn-sm { min-height: 34px; padding: 5px 10px; font-size: 0.82rem; }
+
+.loc-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.loc-pill {
+  min-height: 38px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-alt);
+  color: var(--mute);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.loc-pill.active { border-color: var(--eco); background: var(--eco-bg); color: var(--eco); }
+
+.nav-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  background: var(--surface);
+  padding: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+.nav-tab {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nav-tab.active { background: var(--brand); color: #fff; }
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+.kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--mute); text-transform: uppercase; }
+.kpi-val { font-size: 1.32rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.badge-green { background: var(--eco-bg); color: var(--eco); }
+.badge-amber { background: var(--warn-bg); color: var(--warn); }
+.badge-red { background: var(--bad-bg); color: var(--bad); }
+
+.offer-card {
+  background: var(--surface-alt);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 13px;
+  margin-bottom: 10px;
+}
+.offer-card.accepted { border-color: var(--eco); background: var(--eco-bg); }
+.offer-card.unavail { border-color: var(--warn); background: var(--warn-bg); }
+
+.compact-alert-bar {
+  background: var(--warn-bg);
+  border: 1.5px solid var(--warn);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toast {
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.86rem;
+  margin-bottom: 12px;
+  display: none;
+}
+.toast.show { display: block; }
+.toast.err { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+.toast.ok { background: var(--eco-bg); color: var(--eco); border: 1px solid var(--eco); }
+
+.map-box { height: 240px; border-radius: 10px; border: 1.5px solid var(--line); margin-top: 8px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--surface-alt); font-weight: 700; color: var(--mute); }
+
+.guide-steps { margin: 8px 0 0; padding-left: 18px; }
+.guide-steps li { margin-bottom: 6px; font-size: 0.88rem; }
+.guide-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+@media (max-width: 680px) { .guide-grid { grid-template-columns: 1fr; } }
+.guide-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.ai-reply-card {
+  background: var(--surface-alt);
+  border: 1.5px solid var(--brand);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-dot"></span>
+      <span>GREP Services</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span class="badge badge-green" id="rt-badge">Live Sync</span>
+      <button type="button" class="btn btn-sm" id="btn-home" hidden>← Home</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="global-toast" class="toast" role="alert"></div>
+
+  <!-- ==================== 1. HOME SCREEN ==================== -->
+  <section id="screen-home" class="narrow">
+    <div class="panel">
+      <h1>Welcome to GREP Services</h1>
+      <p class="meta" style="margin:0">Instant customer liquidity matching & agent financial management powered by CAIMEx AI.</p>
+      <div class="dash-grid">
+        <button type="button" class="dash-card" id="nav-customer">
+          <div class="dash-icon ic-blue">💵</div>
+          <div>
+            <h3>Find Cash / Service</h3>
+            <div class="meta">Instant request routed to the top 3 nearest online agents.</div>
+          </div>
+        </button>
+        <button type="button" class="dash-card" id="nav-agent">
+          <div class="dash-icon ic-green">🏪</div>
+          <div>
+            <h3>Agent Workspace</h3>
+            <div class="meta">Manage incoming requests, cash/float, AI transactions, inventory & reports.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. CLIENT INTERFACE ==================== -->
+  <section id="screen-customer" class="narrow" hidden>
+    <div class="panel" style="background:var(--warn-bg);border-color:var(--warn);padding:10px 14px">
+      <strong style="color:var(--warn)">Safety Notice:</strong>
+      <span style="font-size:0.85rem">Never share your EcoCash PIN or OTP. Verify official Agent ID signage at the booth.</span>
+    </div>
+
+    <!-- Fresh Request Form -->
+    <div class="panel" id="client-form-panel">
+      <h2>Request Cash or EcoCash Service</h2>
+
+      <div class="grid-2">
+        <div>
+          <label for="c-name">Your Name (Optional)</label>
+          <input id="c-name" maxlength="40" placeholder="e.g., Tariro">
+        </div>
+        <div>
+          <label for="c-loc-mode">Location Method</label>
+          <div class="loc-pills" style="margin-top:0">
+            <button type="button" class="loc-pill active" id="mode-text">Typed</button>
+            <button type="button" class="loc-pill" id="mode-gps">GPS</button>
+            <button type="button" class="loc-pill" id="mode-pin">Map Pin</button>
+          </div>
+        </div>
+      </div>
+
+      <label for="q">What do you need?</label>
+      <input id="q" maxlength="300" placeholder="e.g., Need $80 cash out near Mbare or SIM replacement">
+
+      <div id="box-gps" hidden style="margin-top:8px">
+        <button type="button" class="btn btn-sm" id="btn-detect-gps">Detect My GPS</button>
+        <span class="meta" id="gps-status" style="margin-left:8px">Waiting for GPS...</span>
+      </div>
+
+      <div id="box-pin" hidden style="margin-top:8px">
+        <div class="meta">Tap anywhere on the map to pin your location:</div>
+        <div id="cust-pin-map" class="map-box"></div>
+        <div class="meta" style="margin-top:4px">Pinned: <strong id="cust-pin-coords">Not set</strong></div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px">
+        <button type="button" class="btn btn-primary" id="btn-find-service">Find Service</button>
+        <button type="button" class="btn" id="btn-clear-form">Clear Form</button>
+      </div>
+    </div>
+
+    <!-- Active Request Live View -->
+    <div id="client-active-panel" hidden>
+      <div class="panel" style="border:2px solid var(--brand)">
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;flex-wrap:wrap">
+          <div>
+            <h3 id="req-headline">Active Request</h3>
+            <div class="meta" id="req-subline">Waiting for top 3 nearest agents...</div>
+          </div>
+          <span class="badge badge-green" id="req-journey-badge">SEARCHING</span>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px">
+          <button type="button" class="btn btn-primary" id="btn-client-new-req">New Request</button>
+          <button type="button" class="btn btn-danger" id="btn-client-cancel-req">Cancel Request</button>
+        </div>
+      </div>
+
+      <div id="client-notifs-box"></div>
+      <div id="replies-container"></div>
+
+      <div class="panel" id="complete-panel" hidden style="border:2px solid var(--eco)">
+        <h3>Complete & Review Transaction</h3>
+        <p class="meta">Once served at the booth, mark complete to close this request and start a fresh screen.</p>
+        <button type="button" class="btn btn-eco" style="width:100%" id="btn-complete-request">Mark Request Completed</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Online Agents Map</h3>
+      <div id="map" class="map-box"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. AGENT AUTH SCREEN ==================== -->
+  <section id="screen-agent-login" class="narrow" hidden>
+    <div class="panel">
+      <h2>Agent Sign In</h2>
+      <label for="login-phone">Registered Phone Number</label>
+      <input id="login-phone" placeholder="e.g., 0770000001">
+      <label for="login-code">Private Code</label>
+      <input id="login-code" type="password" placeholder="Enter your private code (demo seed: demo1234)">
+      <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px" id="btn-agent-login">Sign In to Workspace</button>
+      <div style="margin-top:14px;text-align:center">
+        <button type="button" class="btn btn-sm" id="btn-show-register">Register New Agent Booth</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. AGENT REGISTRATION (STREAMLINED ONBOARDING) ==================== -->
+  <section id="screen-agent-register" class="narrow" hidden>
+    <div class="panel">
+      <h2>Register Agent Booth</h2>
+      <p class="meta" style="margin-top:0">Create your agent account and pin your physical location. You can set up inventory and pricing right after signing in.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="rn">Full Name</label>
+          <input id="rn" placeholder="Agent full name">
+        </div>
+        <div>
+          <label for="rb">Business or Booth Name</label>
+          <input id="rb" placeholder="Shop or booth name">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="rp">Phone Number</label>
+          <input id="rp" placeholder="0771234567">
+        </div>
+        <div>
+          <label for="ra">Area / Suburb (Optional Reference)</label>
+          <input id="ra" placeholder="e.g., mbare, cbd, avondale (optional if GPS pinned)">
+        </div>
+      </div>
+
+      <label>Services Offered</label>
+      <div class="grid-3">
+        <label><input type="checkbox" name="reg-sv" value="cash_out" checked style="width:auto;min-height:0"> EcoCash Cash-Out</label>
+        <label><input type="checkbox" name="reg-sv" value="cash_in" checked style="width:auto;min-height:0"> EcoCash Cash-In</label>
+        <label><input type="checkbox" name="reg-sv" value="airtime" checked style="width:auto;min-height:0"> Airtime Sales</label>
+        <label><input type="checkbox" name="reg-sv" value="line_reg" id="chk-reg-line" style="width:auto;min-height:0"> SIM Registration</label>
+        <label><input type="checkbox" name="reg-sv" value="line_replace" id="chk-reg-rep" style="width:auto;min-height:0"> SIM Replacement</label>
+        <label><input type="checkbox" name="reg-sv" value="airtime_wholesale" style="width:auto;min-height:0"> Airtime Wholesale</label>
+      </div>
+
+      <label>Physical GPS Location</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <button type="button" class="btn btn-sm" id="btn-reg-gps">Use My Current GPS</button>
+        <span class="meta" id="reg-gps-status">Tap the map or use current GPS to pin your booth.</span>
+      </div>
+      <div id="reg-pin-map" class="map-box"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
+        <span class="meta">Selected Coordinates: <strong id="reg-pin-coords">Not pinned yet</strong></span>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-confirm-reg-pin">Confirm Location Pin</button>
+      </div>
+      <div class="meta" id="reg-pin-confirmed-badge" style="color:var(--eco);font-weight:700;margin-top:4px" hidden>Location pin confirmed.</div>
+
+      <button type="button" class="btn btn-eco" style="width:100%;margin-top:14px" id="btn-submit-register">Create Agent Account</button>
+      <div id="reg-code-result" class="panel" hidden style="margin-top:12px;border-color:var(--eco)">
+        <div style="font-weight:800;color:var(--eco);margin-bottom:4px">Agent account created successfully!</div>
+        <div><strong>Private Code (Save Now):</strong> <span id="reg-code-text" style="font-size:1.2rem;font-weight:800"></span></div>
+        <div class="meta" style="margin-top:4px">Registered Phone: <strong id="reg-saved-phone"></strong></div>
+        <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px" id="btn-proceed-to-login">Proceed to Login →</button>
+      </div>
+      <button type="button" class="btn btn-sm" style="margin-top:10px" onclick="goScreen('agent-login')">← Back to Sign In</button>
+    </div>
+  </section>
+
+  <!-- ==================== 5. AGENT MULTITASKING WORKSPACE ==================== -->
+  <section id="screen-agent-workspace" hidden>
+    <div class="panel" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <h2 id="ag-header-biz" style="margin:0">Agent Workspace</h2>
+        <div class="meta" id="ag-header-meta"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" id="btn-toggle-guide">How to Use the App</button>
+        <button type="button" class="btn btn-sm" id="btn-refresh-ws">Refresh</button>
+        <button type="button" class="btn btn-sm" id="btn-logout-ws">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Restored Agent Dashboard User Guide -->
+    <div class="panel" id="agent-user-guide" hidden style="border:2px solid var(--brand)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h3 style="margin:0">How to Use GREP Services (Agent Guide)</h3>
+        <button type="button" class="btn btn-sm" id="btn-close-guide">Hide Guide</button>
+      </div>
+      <p class="meta" style="margin:4px 0 10px">Quick operational guide aligned to your live GREP Services workspace.</p>
+
+      <div class="guide-grid">
+        <div class="guide-box">
+          <strong>1. Client Requests & CAIMEx AI Assistant</strong>
+          <ol class="guide-steps">
+            <li>Review incoming nearby client requests on the <strong>Dashboard</strong>.</li>
+            <li>Enter the exact cash/float amount you can provide or send an unavailability notice.</li>
+            <li>Use <strong>Ask CAIMEx AI Availability</strong> on a request to check real balances/stock and send an automated availability response when stock and funds allow.</li>
+          </ol>
+        </div>
+
+        <div class="guide-box">
+          <strong>2. Cash, Float, Balances & Reconciliation</strong>
+          <ol class="guide-steps">
+            <li>Monitor <strong>Physical Cash</strong> and <strong>EcoCash Float</strong> separately for USD and ZiG.</li>
+            <li>Set <strong>Opening Balance</strong> at shift start and <strong>Reconcile Balance</strong> when checking physical counts.</li>
+            <li>Availability offers do not deduct balances; balances update when confirmed transactions are saved.</li>
+          </ol>
+        </div>
+
+        <div class="guide-box">
+          <strong>3. Transactions & Inventory / Pricing</strong>
+          <ol class="guide-steps">
+            <li>In <strong>Transactions</strong>, describe a deal in plain words and click <strong>Analyse Transaction</strong>.</li>
+            <li>Review and edit interpreted fields, then confirm to record the transaction and update balances/stock.</li>
+            <li>Manage stock and low-stock alerts in <strong>Inventory</strong>, and configure services/prices in <strong>Products / Services</strong> without altering historical records.</li>
+          </ol>
+        </div>
+
+        <div class="guide-box">
+          <strong>4. Operational Expenses, Reports & Alerts</strong>
+          <ol class="guide-steps">
+            <li>In <strong>Reports</strong>, ask natural-language questions across your all-time records or type an expense like <em>"I spent $20 on booth rent today"</em>.</li>
+            <li>Review and confirm expense drafts before they are saved to the expenses ledger.</li>
+            <li>Watch <strong>Live Notifications</strong> and low-stock alerts for client directions, cancellations, and AI actions.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Sections -->
+    <nav class="nav-bar">
+      <button type="button" class="nav-tab active" data-tab="dashboard">Dashboard</button>
+      <button type="button" class="nav-tab" data-tab="transactions">Transactions (AI)</button>
+      <button type="button" class="nav-tab" data-tab="reports">Reports</button>
+      <button type="button" class="nav-tab" data-tab="inventory">Inventory</button>
+      <button type="button" class="nav-tab" data-tab="products">Products / Services</button>
+    </nav>
+
+    <!-- Persistent Compact Incoming Request Banner when working in other tabs -->
+    <div id="compact-incoming-banner" class="compact-alert-bar" hidden>
+      <div>
+        <strong id="compact-banner-title">Active Incoming Request</strong>
+        <div class="meta" id="compact-banner-sub"></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="switchAgentTab('dashboard')">Open Incoming Requests</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <div id="tab-dashboard">
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="kpi-card">
+          <div class="kpi-label">Physical Cash (USD)</div>
+          <div class="kpi-val" id="kpi-cash-usd">$0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">EcoCash Float (USD)</div>
+          <div class="kpi-val" id="kpi-float-usd">$0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Confirmed Txns</div>
+          <div class="kpi-val" id="kpi-txn-count">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Low Stock Alerts</div>
+          <div class="kpi-val" id="kpi-low-stock">0</div>
+        </div>
+      </div>
+
+      <!-- Incoming Client Requests -->
+      <div class="panel" style="border:2px solid var(--brand)">
+        <h3>Incoming Client Requests (Top-3 Routed)</h3>
+        <div id="incoming-requests-list"></div>
+      </div>
+
+      <!-- Live Notifications -->
+      <div class="panel">
+        <h3>Live Notifications</h3>
+        <div id="agent-notifications-list"></div>
+      </div>
+
+      <!-- Opening Balance & Reconciliation -->
+      <div class="panel">
+        <h3>Cash & EcoCash Float Balance Control</h3>
+        <div class="grid-4">
+          <div>
+            <label>Currency</label>
+            <select id="bal-currency"><option value="USD">USD</option><option value="ZiG">ZiG</option></select>
+          </div>
+          <div>
+            <label>Physical Cash</label>
+            <input id="bal-cash" type="number" step="0.01" placeholder="500.00">
+          </div>
+          <div>
+            <label>EcoCash Float</label>
+            <input id="bal-float" type="number" step="0.01" placeholder="650.00">
+          </div>
+          <div>
+            <label>Action</label>
+            <select id="bal-type"><option value="opening">Opening Balance</option><option value="reconciliation">Reconcile Balance</option></select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" style="margin-top:10px" id="btn-save-balance">Save Balance & Ledger Entry</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: TRANSACTIONS & CAIMEX AI ASSISTANT -->
+    <div id="tab-transactions" hidden>
+      <div class="panel" style="border:2px solid var(--brand)">
+        <h3>CAIMEx AI Transaction Assistant</h3>
+        <p class="meta">Describe a transaction in your own words. CAIMEx AI will prepare it for your review.</p>
+        <textarea id="ai-tx-prompt" rows="2" placeholder="e.g., Sold $10 airtime for $10.50 or Cash-out of $80"></textarea>
+        <button type="button" class="btn btn-primary" style="margin-top:10px" id="btn-ai-parse-tx">Analyse Transaction</button>
+
+        <div id="ai-clarify-box" class="panel" hidden style="margin-top:12px;background:var(--warn-bg);border-color:var(--warn)">
+          <strong>Clarification Needed:</strong>
+          <p id="ai-clarify-text" style="margin:4px 0 0"></p>
+        </div>
+
+        <div id="ai-review-box" class="panel" hidden style="margin-top:12px;background:var(--surface-alt)">
+          <h4>Review & Confirm Interpreted Transaction</h4>
+          <div class="grid-3">
+            <div>
+              <label>Category</label>
+              <select id="tx-cat">
+                <option value="cash_in">EcoCash Cash-In</option>
+                <option value="cash_out">EcoCash Cash-Out</option>
+                <option value="airtime_sale">Airtime Sale</option>
+                <option value="line_reg">SIM Registration</option>
+                <option value="line_replace">SIM Replacement</option>
+                <option value="other_service">Other Agent Service</option>
+                <option value="other_product">Other Product Sale</option>
+              </select>
+            </div>
+            <div>
+              <label>Currency</label>
+              <select id="tx-curr"><option value="USD">USD</option><option value="ZiG">ZiG</option></select>
+            </div>
+            <div>
+              <label>Payment Method</label>
+              <select id="tx-method"><option value="cash">Physical Cash</option><option value="ecocash">EcoCash Float</option><option value="mixed">Mixed</option></select>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div>
+              <label>Principal Amount</label>
+              <input id="tx-principal" type="number" step="0.01">
+            </div>
+            <div>
+              <label>Amount Received</label>
+              <input id="tx-received" type="number" step="0.01">
+            </div>
+            <div>
+              <label>Unit / Wholesale Cost</label>
+              <input id="tx-cost" type="number" step="0.01">
+            </div>
+            <div>
+              <label>Customer Fee</label>
+              <input id="tx-cust-fee" type="number" step="0.01" value="0">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Description</label>
+              <input id="tx-desc">
+            </div>
+            <div>
+              <label>Linked Inventory Key (Optional)</label>
+              <input id="tx-item-key" placeholder="e.g., airtime_10 or blank_sim">
+            </div>
+          </div>
+
+          <div class="meta" id="tx-preview-calc" style="margin-top:8px;font-weight:700"></div>
+
+          <button type="button" class="btn btn-eco" style="width:100%;margin-top:12px" id="btn-confirm-save-tx">Confirm & Save Transaction to Ledger</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Confirmed Transaction History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Category</th><th>Description</th><th>Principal</th><th>Commission</th><th>IMTT (2% Sep.)</th><th>Net Earnings</th></tr>
+            </thead>
+            <tbody id="tx-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CAIMEX AI REPORT ASSISTANT -->
+    <div id="tab-reports" hidden>
+      <div class="panel" style="border:2px solid var(--brand)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <h3 style="margin:0">CAIMEx AI Report Assistant</h3>
+            <div class="meta">All-time reporting by default across your complete records (USD and ZiG kept separate).</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-export-csv">Export CSV (All-Time)</button>
+        </div>
+
+        <label for="ai-rep-prompt">Ask a financial question or describe an operational expense</label>
+        <textarea id="ai-rep-prompt" rows="2" placeholder="e.g., What is my net profit since I started? Or: I spent $20 on booth rent today"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="btn-ai-report-submit">Ask CAIMEx AI</button>
+        </div>
+
+        <div id="ai-report-response" class="ai-reply-card" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong id="ai-rep-period">Period: All-Time</strong>
+            <span class="badge badge-green" id="ai-rep-records-badge">All-Time Records</span>
+          </div>
+          <p id="ai-rep-answer" style="margin:8px 0 0;white-space:pre-line"></p>
+          <div id="ai-rep-metrics" class="grid-4" style="margin-top:12px"></div>
+        </div>
+
+        <!-- Expense Confirmation Card -->
+        <div id="ai-expense-confirm-box" class="panel" hidden style="margin-top:12px;background:var(--warn-bg);border-color:var(--warn)">
+          <h4 style="margin:0 0 6px">Review & Confirm Operational Expense</h4>
+          <p class="meta" style="margin:0 0 8px">Expenses are only saved to your records after you confirm below.</p>
+          <div class="grid-4">
+            <div>
+              <label>Description</label>
+              <input id="ai-exp-desc">
+            </div>
+            <div>
+              <label>Category</label>
+              <input id="ai-exp-cat">
+            </div>
+            <div>
+              <label>Amount</label>
+              <input id="ai-exp-amt" type="number" step="0.01">
+            </div>
+            <div>
+              <label>Currency</label>
+              <select id="ai-exp-curr"><option value="USD">USD</option><option value="ZiG">ZiG</option></select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px">
+            <div>
+              <label>Expense Date (Optional)</label>
+              <input id="ai-exp-date" type="date">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+            <button type="button" class="btn btn-eco" id="btn-confirm-ai-expense">Confirm & Save Expense</button>
+            <button type="button" class="btn" id="btn-cancel-ai-expense">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: INVENTORY MANAGEMENT (STOCK MOVEMENTS ONLY) -->
+    <div id="tab-inventory" hidden>
+      <div class="panel">
+        <h3>Record Stock Received</h3>
+        <p class="meta">Configure products and prices under <strong>Products &amp; Services</strong> first. This form records stock received and updates balances and movement history.</p>
+        <div class="grid-3">
+          <div>
+            <label>Configured Product</label>
+            <select id="inv-product-select">
+              <option value="">Select a configured product...</option>
+            </select>
+          </div>
+          <div>
+            <label>Quantity Received</label>
+            <input id="inv-qty-received" type="number" step="0.01" min="0.01" placeholder="e.g., 20">
+          </div>
+          <div>
+            <label>Reference / Supplier Note (Optional)</label>
+            <input id="inv-ref-note" type="text" placeholder="e.g., Batch #12 or Supplier receipt">
+          </div>
+        </div>
+        <button type="button" class="btn btn-eco" style="margin-top:10px" id="btn-save-inv">Record Stock Entry</button>
+      </div>
+
+      <div class="panel">
+        <h3>Current Stock Balances</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product</th><th>Type</th><th>Currency</th><th>Available Stock</th><th>Initial</th><th>Status</th></tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Stock-Entry &amp; Movement History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date &amp; Time</th><th>Product</th><th>Movement</th><th>Quantity Delta</th><th>Resulting Stock</th><th>Reference / Note</th></tr>
+            </thead>
+            <tbody id="stock-movements-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: PRODUCTS & SERVICES CATALOGUE & PRICING -->
+    <div id="tab-products" hidden>
+      <div class="panel">
+        <h3>Create / Configure Product or Service</h3>
+        <p class="meta">Authoritative source for product specifications, denominations, unit costs, selling prices, currencies, and active status. Keep separate denominations (e.g., Airtime - $1, Airtime - $5, Airtime - $10) as individual items.</p>
+        <input id="ps-edit-id" type="hidden">
+        <div class="grid-4">
+          <div>
+            <label>Kind</label>
+            <select id="ps-kind">
+              <option value="product">Product</option>
+              <option value="service">Service</option>
+            </select>
+          </div>
+          <div>
+            <label>Type</label>
+            <select id="ps-type">
+              <option value="airtime">Airtime</option>
+              <option value="sim_card">SIM Card</option>
+              <option value="product">Other Product</option>
+              <option value="line_reg">SIM Registration</option>
+              <option value="line_replace">SIM Replacement</option>
+              <option value="cash_in">EcoCash Cash-In</option>
+              <option value="cash_out">EcoCash Cash-Out</option>
+              <option value="airtime_wholesale">Airtime Wholesale</option>
+              <option value="service">Other Service</option>
+            </select>
+          </div>
+          <div>
+            <label>Product / Service Name</label>
+            <input id="ps-name" type="text" placeholder="e.g., Airtime - $5 or SIM Registration">
+          </div>
+          <div>
+            <label>Currency</label>
+            <select id="ps-currency">
+              <option value="USD">USD</option>
+              <option value="ZiG">ZiG</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:8px">
+          <div>
+            <label>Unit Cost / Wholesale Cost</label>
+            <input id="ps-cost" type="number" step="0.01" min="0" value="0">
+          </div>
+          <div>
+            <label>Selling Price / Service Fee</label>
+            <input id="ps-sell" type="number" step="0.01" min="0" value="0">
+          </div>
+          <div>
+            <label>Description / Notes (Optional)</label>
+            <input id="ps-desc" type="text" placeholder="Optional details or denomination note">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:700">
+            <input id="ps-active" type="checkbox" checked style="width:auto;min-height:0"> Active / Available
+          </label>
+          <button type="button" class="btn btn-primary" id="btn-save-ps">Save Product / Service</button>
+          <button type="button" class="btn btn-sm" id="btn-clear-ps">Clear Form</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Configured Products &amp; Services Catalogue</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Kind / Type</th><th>Currency</th><th>Cost</th><th>Sell / Fee</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="ps-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Service Availability Toggles</h3>
+        <div id="services-editor" class="grid-3" style="margin-bottom:10px"></div>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-save-pricing">Save Service Availability</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, ...children) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) n.append(c.nodeType ? c : document.createTextNode(c));
+  return n;
+};
+
+async function api(path, body) {
+  const res = await fetch("/api" + path, {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Request failed.");
+  return data;
+}
+
+function toast(msg, isErr = false) {
+  const t = $("#global-toast");
+  t.textContent = msg;
+  t.className = "toast show " + (isErr ? "err" : "ok");
+  setTimeout(() => { t.className = "toast"; }, 5500);
+}
+
+const SCREENS = ["home", "customer", "agent-login", "agent-register", "agent-workspace"];
+function goScreen(name) {
+  SCREENS.forEach((s) => { $("#screen-" + s).hidden = s !== name; });
+  $("#btn-home").hidden = name === "home";
+  if (name === "customer") {
+    setTimeout(() => {
+      map.invalidateSize();
+      if (custPinMap) custPinMap.invalidateSize();
+    }, 60);
+  }
+  if (name === "agent-register") {
+    initRegPinMap();
+    setTimeout(() => { if (regPinMap) regPinMap.invalidateSize(); }, 80);
+  }
+}
+
+$("#btn-home").onclick = () => { clearInterval(clientPollTimer); goScreen("home"); };
+$("#nav-customer").onclick = () => { resetClientToFreshScreen(); goScreen("customer"); };
+$("#nav-agent").onclick = () => {
+  if (agentAuth) { goScreen("agent-workspace"); loadAgentWorkspace(); }
+  else goScreen("agent-login");
+};
+
+// ---------- Client State & Workflows ----------
+let locationMode = "text";
+let userGps = null;
+let custPinnedCoords = null;
+let activeRequest = null;
+let clientPollTimer = null;
+
+const map = L.map("map").setView([-17.835, 31.045], 12);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
+const markersLayer = L.layerGroup().addTo(map);
+
+let custPinMap = null;
+let custPinMarker = null;
+
+function setLocMode(mode) {
+  locationMode = mode;
+  ["text", "gps", "pin"].forEach((m) => $("#mode-" + m).classList.toggle("active", m === mode));
+  $("#box-gps").hidden = mode !== "gps";
+  $("#box-pin").hidden = mode !== "pin";
+  if (mode === "pin" && !custPinMap) {
+    custPinMap = L.map("cust-pin-map").setView([-17.8292, 31.0522], 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(custPinMap);
+    custPinMap.on("click", (e) => {
+      custPinnedCoords = { lat: Number(e.latlng.lat.toFixed(5)), lng: Number(e.latlng.lng.toFixed(5)) };
+      if (!custPinMarker) custPinMarker = L.circleMarker([custPinnedCoords.lat, custPinnedCoords.lng], { radius: 9, fillColor: "#0d8a4e", fillOpacity: 1 }).addTo(custPinMap);
+      else custPinMarker.setLatLng([custPinnedCoords.lat, custPinnedCoords.lng]);
+      $("#cust-pin-coords").textContent = `${custPinnedCoords.lat}, ${custPinnedCoords.lng}`;
+    });
+  }
+}
+$("#mode-text").onclick = () => setLocMode("text");
+$("#mode-gps").onclick = () => setLocMode("gps");
+$("#mode-pin").onclick = () => setLocMode("pin");
+
+$("#btn-detect-gps").onclick = () => {
+  if (!navigator.geolocation) return toast("GPS unavailable on this device.", true);
+  $("#gps-status").textContent = "Locating...";
+  navigator.geolocation.getCurrentPosition(
+    (p) => {
+      userGps = { lat: p.coords.latitude, lng: p.coords.longitude };
+      $("#gps-status").textContent = `Locked (${userGps.lat.toFixed(4)}, ${userGps.lng.toFixed(4)})`;
+    },
+    () => { $("#gps-status").textContent = "Permission denied."; }
+  );
+};
+
+function resetClientToFreshScreen() {
+  clearInterval(clientPollTimer);
+  activeRequest = null;
+  $("#q").value = "";
+  $("#c-name").value = "";
+  $("#client-form-panel").hidden = false;
+  $("#client-active-panel").hidden = true;
+  $("#complete-panel").hidden = true;
+  $("#replies-container").innerHTML = "";
+  $("#client-notifs-box").innerHTML = "";
+  loadPublicMap();
+}
+
+$("#btn-clear-form").onclick = resetClientToFreshScreen;
+$("#btn-client-new-req").onclick = resetClientToFreshScreen;
+
+$("#btn-find-service").onclick = async () => {
+  const q = $("#q").value.trim();
+  if (!q) return toast("Please describe what you need.", true);
+  const coords = locationMode === "gps" ? (userGps || {}) : locationMode === "pin" ? (custPinnedCoords || {}) : {};
+  $("#btn-find-service").disabled = true;
+  try {
+    const res = await api("/requests", { q, clientName: $("#c-name").value.trim(), locationMode, ...coords });
+    activeRequest = res.request;
+    $("#client-form-panel").hidden = true;
+    $("#client-active-panel").hidden = false;
+    $("#req-headline").textContent = `${activeRequest.service_label}${activeRequest.requested_amount ? ` (${activeRequest.currency} ${activeRequest.requested_amount})` : ""} · ${activeRequest.location_label}`;
+    $("#req-subline").textContent = `Sent to top ${res.notifiedCount} nearest online agent(s)...`;
+    pollClientRequest();
+    clearInterval(clientPollTimer);
+    clientPollTimer = setInterval(pollClientRequest, 3000);
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    $("#btn-find-service").disabled = false;
+  }
+};
+
+$("#btn-client-cancel-req").onclick = async () => {
+  if (!activeRequest) return;
+  try {
+    await api(`/requests/${activeRequest.id}/cancel`, { reason: "Cancelled by client" });
+    toast("Request cancelled and assigned agents notified.");
+    resetClientToFreshScreen();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+$("#btn-complete-request").onclick = async () => {
+  if (!activeRequest) return;
+  try {
+    await api(`/requests/${activeRequest.id}/complete`, {});
+    toast("Request completed and archived in historical records.");
+    resetClientToFreshScreen();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+async function pollClientRequest() {
+  if (!activeRequest) return;
+  try {
+    const data = await api(`/requests/${activeRequest.id}`);
+    activeRequest = data.request;
+    $("#req-journey-badge").textContent = activeRequest.journey_status.replace(/_/g, " ").toUpperCase();
+
+    if (activeRequest.status === "completed" || activeRequest.status === "cancelled") {
+      resetClientToFreshScreen();
+      return;
+    }
+
+    const notifsBox = $("#client-notifs-box");
+    const unavailNotifs = (data.notifications || []).filter((n) => n.event_type === "agent_unavailable");
+    notifsBox.replaceChildren(
+      ...unavailNotifs.map((n) =>
+        el("div", { class: "offer-card unavail" }, el("strong", {}, n.title), el("div", { class: "meta" }, n.message))
+      )
+    );
+
+    const container = $("#replies-container");
+    if (!data.replies.length) {
+      container.innerHTML = `<div class="panel"><p class="meta">Waiting for nearby agent responses...</p></div>`;
+    } else {
+      $("#req-subline").textContent = `${data.replies.length} agent response(s) received.`;
+      container.replaceChildren(
+        ...data.replies.map((r) => {
+          const isUnavail = r.update_type === "unavailable";
+          const isSelected = activeRequest.accepted_agent_id === r.agent_id;
+          const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${activeRequest.lat},${activeRequest.lng}&destination=${r.lat},${r.lng}&travelmode=walking`;
+
+          return el(
+            "div",
+            { class: "offer-card " + (isUnavail ? "unavail" : isSelected ? "accepted" : "") },
+            el("div", { style: "display:flex;justify-content:space-between" },
+              el("strong", {}, r.business),
+              el("span", { class: "badge " + (isUnavail ? "badge-amber" : "badge-green") }, `${r.distKm} km`)
+            ),
+            el("p", { style: "margin:6px 0;font-weight:700" }, r.offer_summary),
+            isUnavail
+              ? el("div", { class: "meta" }, "Please choose another agent or start a new request.")
+              : el(
+                  "div",
+                  { style: "display:flex;gap:8px;margin-top:8px;flex-wrap:wrap" },
+                  el(
+                    "button",
+                    {
+                      type: "button",
+                      class: "btn btn-eco btn-sm",
+                      onclick: async () => {
+                        await api(`/requests/${activeRequest.id}/directions`, { agentId: r.agent_id });
+                        $("#complete-panel").hidden = false;
+                        toast(`Notified ${r.business} that you are on your way!`);
+                        window.open(gmapsUrl, "_blank", "noopener");
+                        pollClientRequest();
+                      },
+                    },
+                    `Get Directions (~${r.walkMin} min walk)`
+                  ),
+                  r.phone ? el("a", { class: "btn btn-sm", href: "tel:" + r.phone }, "Call Booth") : null
+                )
+          );
+        })
+      );
+    }
+
+    if (activeRequest.accepted_agent_id) {
+      $("#complete-panel").hidden = false;
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function loadPublicMap() {
+  try {
+    const res = await api("/map-agents");
+    markersLayer.clearLayers();
+    (res.agents || []).forEach((a) => {
+      L.circleMarker([a.lat, a.lng], { radius: 8, color: "#fff", weight: 2, fillColor: "#005eb8", fillOpacity: 0.9 })
+        .addTo(markersLayer)
+        .bindPopup(`<strong>${a.business}</strong><br>${a.area}`);
+    });
+  } catch (e) {}
+}
+loadPublicMap();
+
+// ---------- Agent Registration with GPS Pinning ----------
+let regPinMap = null;
+let regPinMarker = null;
+let regCoords = null;
+let regPinConfirmed = false;
+
+function setRegPin(lat, lng, statusText) {
+  regCoords = { lat: Number(Number(lat).toFixed(5)), lng: Number(Number(lng).toFixed(5)) };
+  regPinConfirmed = false;
+  $("#reg-pin-confirmed-badge").hidden = true;
+  $("#reg-pin-coords").textContent = `${regCoords.lat}, ${regCoords.lng}`;
+  if (statusText) $("#reg-gps-status").textContent = statusText;
+  if (regPinMap) {
+    regPinMap.setView([regCoords.lat, regCoords.lng], 14);
+    if (!regPinMarker) {
+      regPinMarker = L.circleMarker([regCoords.lat, regCoords.lng], { radius: 9, fillColor: "#0d8a4e", fillOpacity: 1 }).addTo(regPinMap);
+    } else {
+      regPinMarker.setLatLng([regCoords.lat, regCoords.lng]);
+    }
+  }
+}
+
+function initRegPinMap() {
+  if (regPinMap) return;
+  regPinMap = L.map("reg-pin-map").setView([-17.8292, 31.0522], 12);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(regPinMap);
+  regPinMap.on("click", (e) => {
+    setRegPin(e.latlng.lat, e.latlng.lng, "Location pinned on map. Click Confirm Location Pin.");
+  });
+}
+
+$("#btn-reg-gps").onclick = () => {
+  if (!navigator.geolocation) return toast("GPS unavailable on this device.", true);
+  $("#reg-gps-status").textContent = "Detecting GPS...";
+  navigator.geolocation.getCurrentPosition(
+    (p) => {
+      setRegPin(p.coords.latitude, p.coords.longitude, "GPS coordinates captured. Click Confirm Location Pin.");
+    },
+    () => {
+      $("#reg-gps-status").textContent = "Unable to read GPS; tap the map to pin your location.";
+    }
+  );
+};
+
+$("#btn-confirm-reg-pin").onclick = () => {
+  if (!regCoords) return toast("Pin or detect a GPS location on the map first.", true);
+  regPinConfirmed = true;
+  $("#reg-pin-confirmed-badge").hidden = false;
+  toast("Location pin confirmed.");
+};
+
+$("#btn-show-register").onclick = () => goScreen("agent-register");
+
+let isRegistering = false;
+$("#btn-submit-register").onclick = async () => {
+  if (isRegistering) return;
+  if (regCoords && !regPinConfirmed) {
+    return toast("Please click 'Confirm Location Pin' before creating your account.", true);
+  }
+  const btn = $("#btn-submit-register");
+  const services = [...document.querySelectorAll("input[name=reg-sv]:checked")].map((x) => x.value);
+  isRegistering = true;
+  btn.disabled = true;
+  try {
+    const phoneVal = $("#rp").value.trim();
+    const res = await api("/agents", {
+      name: $("#rn").value,
+      business: $("#rb").value,
+      phone: phoneVal,
+      area: $("#ra").value,
+      lat: regCoords?.lat,
+      lng: regCoords?.lng,
+      services,
+    });
+    $("#reg-code-text").textContent = res.code;
+    $("#reg-saved-phone").textContent = phoneVal;
+    $("#reg-code-result").hidden = false;
+    $("#lp").value = phoneVal;
+    $("#lc").value = "";
+    $("#rn").value = "";
+    $("#rb").value = "";
+    $("#rp").value = "";
+    toast("Agent account created! Save your Private Code and click Proceed to Login.");
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    isRegistering = false;
+    btn.disabled = false;
+  }
+};
+
+$("#btn-proceed-to-login").onclick = () => {
+  if ($("#reg-saved-phone").textContent) {
+    $("#lp").value = $("#reg-saved-phone").textContent;
+  }
+  $("#lc").value = "";
+  goScreen("agent-login");
+};
+
+// ---------- Agent Auth & Workspace State ----------
+let agentAuth = null;
+let workspaceData = null;
+let agentPollTimer = null;
+let activeAgentTab = "dashboard";
+const draftCustomAmounts = {};
+
+$("#btn-toggle-guide").onclick = () => {
+  $("#agent-user-guide").hidden = !$("#agent-user-guide").hidden;
+};
+$("#btn-close-guide").onclick = () => {
+  $("#agent-user-guide").hidden = true;
+};
+
+$("#btn-agent-login").onclick = async () => {
+  const phone = $("#login-phone").value.trim();
+  const code = $("#login-code").value.trim();
+  if (!phone || !code) return toast("Enter phone number and private code.", true);
+  agentAuth = { phone, code };
+  try {
+    await loadAgentWorkspace();
+    goScreen("agent-workspace");
+    clearInterval(agentPollTimer);
+    agentPollTimer = setInterval(loadAgentWorkspace, 5000);
+  } catch (e) {
+    agentAuth = null;
+    toast(e.message, true);
+  }
+};
+
+$("#btn-logout-ws").onclick = () => {
+  clearInterval(agentPollTimer);
+  agentAuth = null;
+  workspaceData = null;
+  goScreen("home");
+};
+$("#btn-refresh-ws").onclick = loadAgentWorkspace;
+
+document.querySelectorAll(".nav-tab").forEach((btn) => {
+  btn.onclick = () => switchAgentTab(btn.dataset.tab);
+});
+
+function switchAgentTab(tabName) {
+  activeAgentTab = tabName;
+  document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+  ["dashboard", "transactions", "reports", "inventory", "products"].forEach((t) => {
+    $("#tab-" + t).hidden = t !== tabName;
+  });
+  updateCompactIncomingBanner();
+}
+
+function updateCompactIncomingBanner() {
+  if (!workspaceData) return;
+  const openReqs = (workspaceData.incomingRequests || []).filter((r) => r.status === "open" || r.status === "accepted");
+  const showBanner = activeAgentTab !== "dashboard" && openReqs.length > 0;
+  $("#compact-incoming-banner").hidden = !showBanner;
+  if (showBanner) {
+    const top = openReqs[0];
+    $("#compact-banner-title").textContent = `${openReqs.length} Active Incoming Request(s) — ${top.service_label}`;
+    $("#compact-banner-sub").textContent = `${top.raw_query} · ${top.location_label} (${top.distKm} km)`;
+  }
+}
+
+async function loadAgentWorkspace() {
+  if (!agentAuth) return;
+  const data = await api("/agent/workspace", agentAuth);
+  workspaceData = data;
+
+  $("#ag-header-biz").textContent = `${data.agent.business} (${String(data.agent.area || "").toUpperCase()})`;
+  $("#ag-header-meta").textContent = `Phone: ${data.agent.phone} · Status: ${data.agent.online ? "Online" : "Offline"}`;
+
+  const usdBal = (data.balances || []).find((b) => b.currency === "USD") || { physical_cash: 0, ecocash_float: 0 };
+  $("#kpi-cash-usd").textContent = `$${Number(usdBal.physical_cash).toFixed(2)}`;
+  $("#kpi-float-usd").textContent = `$${Number(usdBal.ecocash_float).toFixed(2)}`;
+  $("#kpi-txn-count").textContent = (data.transactions || []).length;
+  $("#kpi-low-stock").textContent = (data.lowStockAlerts || []).length;
+
+  renderIncomingRequests(data.incomingRequests || []);
+  renderAgentNotifications(data.notifications || [], data.lowStockAlerts || []);
+  renderTransactionHistory(data.transactions || []);
+  renderProductsServices(data.productsServices || [], data.services || []);
+  renderInventoryTable(data.inventory || [], data.productsServices || []);
+  renderStockMovementsTable(data.stockMovements || [], data.productsServices || []);
+  updateCompactIncomingBanner();
+}
+
+// Incoming Requests with Persistent Custom Amount, Inability Reasons & CAIMEx AI Assistant
+function renderIncomingRequests(requests) {
+  const box = $("#incoming-requests-list");
+  if (!requests.length) {
+    box.innerHTML = `<p class="meta">No active client requests routed to you right now.</p>`;
+    return;
+  }
+
+  box.replaceChildren(
+    ...requests.map((req) => {
+      const savedCustom = req.myUpdate?.available_amount != null ? req.myUpdate.available_amount : null;
+      const currentVal = draftCustomAmounts[req.id] !== undefined
+        ? draftCustomAmounts[req.id]
+        : (savedCustom !== null ? savedCustom : (req.requested_amount || ""));
+
+      const amtInput = el("input", {
+        type: "number",
+        step: "0.01",
+        min: "0.5",
+        value: currentVal,
+        placeholder: `Available amount (${req.currency})`,
+        oninput: (e) => { draftCustomAmounts[req.id] = e.target.value; },
+      });
+
+      const unavailSelect = el(
+        "select",
+        {},
+        el("option", { value: "insufficient_cash" }, "Insufficient Cash"),
+        el("option", { value: "insufficient_float" }, "Insufficient EcoCash Float"),
+        el("option", { value: "service_unavailable" }, "Service Unavailable"),
+        el("option", { value: "insufficient_inventory" }, "Insufficient Product/Airtime Stock")
+      );
+
+      const isClientOnWay = req.journey_status === "client_on_way";
+
+      return el(
+        "div",
+        { class: "offer-card " + (isClientOnWay ? "accepted" : "") },
+        el("div", { style: "display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px" },
+          el("strong", {}, `${req.service_label} · ${req.raw_query}`),
+          el("span", { class: "badge badge-green" }, `${req.distKm} km · ${req.journey_status.replace(/_/g, " ").toUpperCase()}`)
+        ),
+        el("div", { class: "meta", style: "margin-top:4px" },
+          `Client Requested: ${req.requested_amount ? `${req.currency} ${req.requested_amount}` : "Not specified"} · ` +
+          `Your Saved Available Amount: ${savedCustom !== null ? `${req.currency} ${savedCustom}` : "Not set"}`
+        ),
+        isClientOnWay
+          ? el("div", { style: "margin-top:6px;font-weight:800;color:var(--eco)" }, "🚶 Client clicked Get Directions and is travelling to your booth!")
+          : null,
+        el(
+          "div",
+          { class: "grid-2", style: "margin-top:10px" },
+          el(
+            "div",
+            {},
+            el("label", { style: "margin-top:0" }, `Custom Amount You Can Provide (${req.currency})`),
+            amtInput,
+            el(
+              "button",
+              {
+                type: "button",
+                class: "btn btn-eco btn-sm",
+                style: "width:100%;margin-top:6px",
+                onclick: async () => {
+                  await api(`/requests/${req.id}/respond`, {
+                    agentId: workspaceData.agent.id,
+                    phone: agentAuth.phone,
+                    code: agentAuth.code,
+                    updateType: "offer",
+                    availableAmount: amtInput.value,
+                  });
+                  delete draftCustomAmounts[req.id];
+                  toast("Available amount saved and sent to client.");
+                  loadAgentWorkspace();
+                },
+              },
+              "Accept / Save Available Amount"
+            )
+          ),
+          el(
+            "div",
+            {},
+            el("label", { style: "margin-top:0" }, "Or Notify Client Cannot Fulfil"),
+            unavailSelect,
+            el(
+              "button",
+              {
+                type: "button",
+                class: "btn btn-danger btn-sm",
+                style: "width:100%;margin-top:6px",
+                onclick: async () => {
+                  await api(`/requests/${req.id}/respond`, {
+                    agentId: workspaceData.agent.id,
+                    phone: agentAuth.phone,
+                    code: agentAuth.code,
+                    updateType: "unavailable",
+                    unavailableReason: unavailSelect.value,
+                  });
+                  toast("Client notified of unavailability.");
+                  loadAgentWorkspace();
+                },
+              },
+              "Send Unavailability Notice"
+            )
+          )
+        ),
+        el(
+          "div",
+          { style: "margin-top:10px" },
+          el(
+            "button",
+            {
+              type: "button",
+              class: "btn btn-primary btn-sm",
+              style: "width:100%",
+              onclick: async () => {
+                try {
+                  const res = await api("/agent/ai-operational-assist", {
+                    agentId: workspaceData.agent.id,
+                    phone: agentAuth.phone,
+                    code: agentAuth.code,
+                    requestId: req.id,
+                    autoSend: true,
+                  });
+                  toast(
+                    res.evaluation?.canFulfil
+                      ? "CAIMEx AI verified funds/stock and sent availability response."
+                      : `CAIMEx AI flagged constraint: ${res.evaluation?.reasonText || "Unavailable"}`,
+                    !res.evaluation?.canFulfil
+                  );
+                  loadAgentWorkspace();
+                } catch (e) {
+                  toast(e.message, true);
+                }
+              },
+            },
+            "CAIMEx AI Check & Respond"
+          )
+        )
+      );
+    })
+  );
+}
+
+function renderAgentNotifications(notifs, lowStockAlerts) {
+  const box = $("#agent-notifications-list");
+  const items = [
+    ...lowStockAlerts.map((a) =>
+      el("div", { class: "offer-card unavail" },
+        el("strong", {}, `Low Stock Alert: ${a.label}`),
+        el("div", { class: "meta" }, `Remaining: ${a.current_stock} / ${a.initial_stock} (${a.pctRemaining}% left — threshold ${a.alert_threshold_pct}%)`)
+      )
+    ),
+    ...notifs.slice(0, 10).map((n) =>
+      el("div", { class: "offer-card" },
+        el("strong", {}, n.title),
+        el("div", { class: "meta" }, n.message)
+      )
+    ),
+  ];
+  if (!items.length) box.innerHTML = `<p class="meta">No notifications yet.</p>`;
+  else box.replaceChildren(...items);
+}
+
+$("#btn-save-balance").onclick = async () => {
+  try {
+    await api("/agent/balances", {
+      agentId: workspaceData.agent.id,
+      phone: agentAuth.phone,
+      code: agentAuth.code,
+      currency: $("#bal-currency").value,
+      physical_cash: $("#bal-cash").value,
+      ecocash_float: $("#bal-float").value,
+      entry_type: $("#bal-type").value,
+    });
+    toast("Balance updated and recorded in ledger.");
+    loadAgentWorkspace();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+// ---------- CAIMEx AI Transaction Assistant ----------
+$("#btn-ai-parse-tx").onclick = async () => {
+  const prompt = $("#ai-tx-prompt").value.trim();
+  if (!prompt) return toast("Describe a transaction first.", true);
+  $("#btn-ai-parse-tx").disabled = true;
+  try {
+    const res = await api("/agent/ai-parse-transaction", {
+      agentId: workspaceData.agent.id,
+      phone: agentAuth.phone,
+      code: agentAuth.code,
+      prompt,
+    });
+    const it = res.interpreted;
+    if (it.needs_clarification) {
+      $("#ai-clarify-box").hidden = false;
+      $("#ai-clarify-text").textContent = it.clarification_question;
+      $("#ai-review-box").hidden = true;
+      return;
+    }
+    $("#ai-clarify-box").hidden = true;
+    $("#ai-review-box").hidden = false;
+    $("#tx-cat").value = it.category || "other_service";
+    $("#tx-curr").value = it.currency || "USD";
+    $("#tx-method").value = it.payment_method || "cash";
+    $("#tx-principal").value = it.principal_amount || 0;
+    $("#tx-received").value = it.amount_received || it.principal_amount || 0;
+    $("#tx-cost").value = it.unit_cost || 0;
+    $("#tx-desc").value = it.description || prompt;
+    $("#tx-item-key").value = it.item_key || "";
+    $("#tx-preview-calc").textContent =
+      `Commission (1.3%): $${Number(it.commission_amount || 0).toFixed(2)} · ` +
+      `IMTT (2.0% Separate): $${Number(it.imtt_amount || 0).toFixed(2)} · ` +
+      `Product Profit: $${Number(it.product_profit || 0).toFixed(2)} · ` +
+      `Net Agent Earnings: $${Number(it.net_agent_earnings || 0).toFixed(2)}`;
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    $("#btn-ai-parse-tx").disabled = false;
+  }
+};
+
+$("#btn-confirm-save-tx").onclick = async () => {
+  try {
+    await api("/agent/transactions", {
+      agentId: workspaceData.agent.id,
+      phone: agentAuth.phone,
+      code: agentAuth.code,
+      category: $("#tx-cat").value,
+      currency: $("#tx-curr").value,
+      payment_method: $("#tx-method").value,
+      principal_amount: $("#tx-principal").value,
+      amount_received: $("#tx-received").value,
+      unit_cost: $("#tx-cost").value,
+      customer_fee: $("#tx-cust-fee").value,
+      description: $("#tx-desc").value,
+      item_key: $("#tx-item-key").value.trim() || null,
+      raw_ai_prompt: $("#ai-tx-prompt").value.trim(),
+    });
+    $("#ai-tx-prompt").value = "";
+    $("#ai-review-box").hidden = true;
+    toast("Confirmed transaction saved and balances/inventory updated.");
+    loadAgentWorkspace();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+function renderTransactionHistory(txs) {
+  const tbody = $("#tx-history-tbody");
+  tbody.replaceChildren(
+    ...txs.map((t) =>
+      el("tr", {},
+        el("td", {}, new Date(t.occurred_at).toLocaleDateString()),
+        el("td", {}, t.category),
+        el("td", {}, t.description),
+        el("td", {}, `${t.currency} ${Number(t.principal_amount).toFixed(2)}`),
+        el("td", {}, `${t.currency} ${Number(t.commission_amount).toFixed(2)}`),
+        el("td", {}, `${t.currency} ${Number(t.imtt_amount).toFixed(2)}`),
+        el("td", { style: "font-weight:700;color:var(--eco)" }, `${t.currency} ${Number(t.net_agent_earnings).toFixed(2)}`)
+      )
+    )
+  );
+}
+
+// ---------- CAIMEx AI Report Assistant & Expense Confirmation ----------
+$("#btn-ai-report-submit").onclick = async () => {
+  const prompt = $("#ai-rep-prompt").value.trim();
+  if (!prompt) return toast("Enter a reporting question or expense description.", true);
+  $("#btn-ai-report-submit").disabled = true;
+  try {
+    const res = await api("/agent/ai-report", {
+      agentId: workspaceData.agent.id,
+      phone: agentAuth.phone,
+      code: agentAuth.code,
+      prompt,
+    });
+
+    $("#ai-report-response").hidden = false;
+    $("#ai-rep-period").textContent = `Period: ${res.periodLabel || "All-Time"}`;
+    $("#ai-rep-records-badge").textContent =
+      `${res.recordsCount?.transactions ?? 0} Txns · ${res.recordsCount?.expenses ?? 0} Expenses (All-Time)`;
+    $("#ai-rep-answer").textContent = res.answer || "";
+
+    const summary = res.summary || {};
+    const metricCards = [];
+    for (const cur of ["USD", "ZiG"]) {
+      const s = summary[cur];
+      if (!s) continue;
+      metricCards.push(
+        el("div", { class: "kpi-card" },
+          el("div", { class: "kpi-label" }, `${cur} Cash-In / Cash-Out`),
+          el("div", { class: "kpi-val" }, `${s.cashInVolume.toFixed(2)} / ${s.cashOutVolume.toFixed(2)}`)
+        ),
+        el("div", { class: "kpi-card" },
+          el("div", { class: "kpi-label" }, `${cur} Commission Earned`),
+          el("div", { class: "kpi-val" }, `${s.commissionEarned.toFixed(2)}`)
+        ),
+        el("div", { class: "kpi-card" },
+          el("div", { class: "kpi-label" }, `${cur} Operating Expenses`),
+          el("div", { class: "kpi-val" }, `${s.operatingExpenses.toFixed(2)}`)
+        ),
+        el("div", { class: "kpi-card" },
+          el("div", { class: "kpi-label" }, `${cur} Net Profit`),
+          el("div", { class: "kpi-val" }, `${s.netProfitAfterExpenses.toFixed(2)}`)
+        )
+      );
+    }
+    $("#ai-rep-metrics").replaceChildren(...metricCards);
+
+    if (res.intent === "expense_entry" && res.expenseDraft) {
+      const d = res.expenseDraft;
+      $("#ai-expense-confirm-box").hidden = false;
+      $("#ai-exp-desc").value = d.description || prompt;
+      $("#ai-exp-cat").value = d.category || "Operations";
+      $("#ai-exp-amt").value = d.amount != null ? d.amount : "";
+      $("#ai-exp-curr").value = ["USD", "ZiG"].includes(d.currency) ? d.currency : "USD";
+      $("#ai-exp-date").value = d.expense_date || "";
+    } else {
+      $("#ai-expense-confirm-box").hidden = true;
+    }
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    $("#btn-ai-report-submit").disabled = false;
+  }
+};
+
+$("#btn-confirm-ai-expense").onclick = async () => {
+  try {
+    await api("/agent/expenses", {
+      agentId: workspaceData.agent.id,
+      phone: agentAuth.phone,
+      code: agentAuth.code,
+      category: $("#ai-exp-cat").value,
+      amount: $("#ai-exp-amt").value,
+      currency: $("#ai-exp-curr").value,
+      note: $("#ai-exp-desc").value,
+      incurred_at: $("#ai-exp-date").value || undefined,
+    });
+    $("#ai-expense-confirm-box").hidden = true;
+    $("#ai-rep-prompt").value = "";
+    toast("Operational expense confirmed and saved.");
+    await loadAgentWorkspace();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+$("#btn-cancel-ai-expense").onclick = () => {
+  $("#ai-expense-confirm-box").hidden = true;
+};
+
+$("#btn-export-csv").onclick = async () => {
+  if (!workspaceData || !agentAuth) return;
+  try {
+    const res = await fetch("/api/agent/reports/export-csv", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        agentId: workspaceData.agent.id,
+        phone: agentAuth.phone,
+        code: agentAuth.code,
+      }),
+    });
+    if (!res.ok) throw new Error("Unable to export report CSV.");
+    const csvText = await res.text();
+    const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `grep-agent-all-time-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+// ---------- Inventory (Stock Movements Only) & Products/Services Catalogue ----------
+$("#btn-save-inv").onclick = async () => {
+  const productId = $("#inv-product-select").value;
+  const qtyReceived = $("#inv-qty-received").value;
+  const refNote = $("#inv-ref-note").value;
+  try {
+    await api("/agent/inventory", {
+      agentId: workspaceData.agent.id,
+      phone: agentAuth.phone,
+      code: agentAuth.code,
+      product_id: productId,
+      quantity_received: qtyReceived,
+      reference_note: refNote,
+    });
+    $("#inv-product-select").value = "";
+    $("#inv-qty-received").value = "";
+    $("#inv-ref-note").value = "";
+    toast("Stock entry recorded and inventory balance updated.");
+    await loadAgentWorkspace();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+const TYPE_LABELS = {
+  airtime: "Airtime",
+  sim_card: "SIM Cards",
+  product: "Other Products",
+  line_reg: "SIM Registration",
+  line_replace: "SIM Replacement",
+  cash_in: "EcoCash Cash-In",
+  cash_out: "EcoCash Cash-Out",
+  airtime_wholesale: "Airtime Wholesale",
+  service: "Service",
+};
+
+function renderInventoryTable(items, productsServices = []) {
+  const psMap = Object.fromEntries((productsServices || []).map((p) => [p.id, p]));
+  const sel = $("#inv-product-select");
+  const priorVal = sel.value;
+  const physicalProducts = (productsServices || []).filter(
+    (p) => p.kind === "product" || ["airtime", "sim_card", "product"].includes(p.item_type)
+  );
+  sel.replaceChildren(
+    el("option", { value: "" }, "Select a configured product..."),
+    ...physicalProducts.map((p) =>
+      el("option", { value: p.id }, `${p.name} (${p.currency})`)
+    )
+  );
+  if (priorVal && physicalProducts.some((p) => p.id === priorVal)) {
+    sel.value = priorVal;
+  }
+
+  const tbody = $("#inv-tbody");
+  tbody.replaceChildren(
+    ...(items || []).map((i) => {
+      const prod = psMap[i.product_id];
+      const displayName = prod ? prod.name : i.label;
+      const pct = i.initial_stock > 0 ? Math.round((i.current_stock / i.initial_stock) * 100) : 100;
+      const isLow = i.initial_stock > 0 && pct <= (i.alert_threshold_pct || 25);
+      return el("tr", {},
+        el("td", {}, displayName),
+        el("td", {}, TYPE_LABELS[i.item_type] || i.item_type),
+        el("td", {}, i.currency || "USD"),
+        el("td", {}, el("strong", {}, String(Number(i.current_stock || 0)))),
+        el("td", {}, String(Number(i.initial_stock || 0))),
+        el("td", {}, el("span", { class: "badge " + (isLow ? "badge-red" : "badge-green") }, isLow ? "LOW STOCK" : "OK"))
+      );
+    })
+  );
+}
+
+function renderStockMovementsTable(movements, productsServices = []) {
+  const psMap = Object.fromEntries((productsServices || []).map((p) => [p.id, p]));
+  const tbody = $("#stock-movements-tbody");
+  if (!tbody) return;
+  tbody.replaceChildren(
+    ...(movements || []).map((m) => {
+      const prod = psMap[m.product_id];
+      const delta = Number(m.quantity_delta || 0);
+      return el("tr", {},
+        el("td", {}, new Date(m.created_at).toLocaleString()),
+        el("td", {}, prod ? prod.name : m.product_id),
+        el("td", {}, m.movement_type),
+        el("td", {}, (delta >= 0 ? "+" : "") + delta),
+        el("td", {}, String(Number(m.resulting_stock || 0))),
+        el("td", {}, m.reference_note || "—")
+      );
+    })
+  );
+}
+
+const ALL_SERVICE_CODES = [
+  ["cash_out", "EcoCash Cash-Out"],
+  ["cash_in", "EcoCash Cash-In"],
+  ["airtime", "Airtime Sales"],
+  ["line_reg", "SIM Registration"],
+  ["line_replace", "SIM Replacement"],
+  ["airtime_wholesale", "Airtime Wholesale"],
+];
+
+function resetProductServiceForm() {
+  $("#ps-edit-id").value = "";
+  $("#ps-kind").value = "product";
+  $("#ps-type").value = "airtime";
+  $("#ps-name").value = "";
+  $("#ps-currency").value = "USD";
+  $("#ps-cost").value = "0";
+  $("#ps-sell").value = "0";
+  $("#ps-desc").value = "";
+  $("#ps-active").checked = true;
+}
+
+$("#btn-clear-ps").onclick = resetProductServiceForm;
+
+$("#btn-save-ps").onclick = async () => {
+  try {
+    await api("/agent/products-services", {
+      agentId: workspaceData.agent.id,
+      phone: agentAuth.phone,
+      code: agentAuth.code,
+      id: $("#ps-edit-id").value || undefined,
+      kind: $("#ps-kind").value,
+      item_type: $("#ps-type").value,
+      name: $("#ps-name").value,
+      currency: $("#ps-currency").value,
+      unit_cost: $("#ps-cost").value,
+      sell_price: $("#ps-sell").value,
+      description: $("#ps-desc").value,
+      is_active: $("#ps-active").checked,
+    });
+    resetProductServiceForm();
+    toast("Product / service saved in catalogue.");
+    await loadAgentWorkspace();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+
+function renderProductsServices(items, services) {
+  const svcBox = $("#services-editor");
+  const enabledMap = Object.fromEntries((services || []).map((s) => [s.service_code, Boolean(s.enabled)]));
+
+  svcBox.replaceChildren(
+    ...ALL_SERVICE_CODES.map(([code, label]) =>
+      el(
+        "label",
+        { style: "display:flex;align-items:center;gap:6px;font-weight:700;margin:4px 0" },
+        el("input", {
+          type: "checkbox",
+          class: "svc-toggle",
+          "data-scode": code,
+          checked: enabledMap[code] ? "checked" : null,
+          style: "width:auto;min-height:0",
+        }),
+        label
+      )
+    )
+  );
+
+  const tbody = $("#ps-tbody");
+  if (!tbody) return;
+  tbody.replaceChildren(
+    ...(items || []).map((p) =>
+      el("tr", {},
+        el("td", {}, el("strong", {}, p.name)),
+        el("td", {}, `${p.kind} · ${TYPE_LABELS[p.item_type] || p.item_type}`),
+        el("td", {}, p.currency || "USD"),
+        el("td", {}, `${p.currency || "USD"} ${Number(p.unit_cost || 0).toFixed(2)}`),
+        el("td", {}, `${p.currency || "USD"} ${Number(p.sell_price || 0).toFixed(2)}`),
+        el("td", {}, el("span", { class: "badge " + (p.is_active ? "badge-green" : "badge-red") }, p.is_active ? "ACTIVE" : "DISABLED")),
+        el("td", {},
+          el("button", {
+            type: "button",
+            class: "btn btn-sm",
+            onclick: () => {
+              $("#ps-edit-id").value = p.id;
+              $("#ps-kind").value = p.kind || "product";
+              $("#ps-type").value = p.item_type || "product";
+              $("#ps-name").value = p.name || "";
+              $("#ps-currency").value = p.currency || "USD";
+              $("#ps-cost").value = Number(p.unit_cost || 0);
+              $("#ps-sell").value = Number(p.sell_price || 0);
+              $("#ps-desc").value = p.description || "";
+              $("#ps-active").checked = Boolean(p.is_active);
+              toast(`Editing ${p.name}`);
+            },
+          }, "Edit")
+        )
+      )
+    )
+  );
+}
+
+$("#btn-save-pricing").onclick = async () => {
+  try {
+    const services = [...document.querySelectorAll(".svc-toggle")].map((chk) => ({
+      service_code: chk.dataset.scode,
+      enabled: chk.checked,
+    }));
+
+    await api("/agent/pricing", {
+      agentId: workspaceData.agent.id,
+      phone: agentAuth.phone,
+      code: agentAuth.code,
+      services,
+    });
+    toast("Service availability saved.");
+    await loadAgentWorkspace();
+  } catch (e) {
+    toast(e.message, true);
+  }
+};
+</script>
+</body>
+</html>
