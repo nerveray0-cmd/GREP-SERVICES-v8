@@ -1,85 +1,371 @@
 # GREP Services
 
-GREP Services is a mobile money and agent liquidity platform designed for Zimbabwe (supporting **USD** and **ZiG**), pairing instant customer-to-agent service matching with an agent workspace for balances, products and services, physical stock movements, confirmed transactions, and **CAIMEx AI** operational and reporting assistance.
+**GREP Services** is a mobile money and agent liquidity platform built for Zimbabwe. It helps customers find nearby mobile money agents based on the services they need and the availability of cash, EcoCash float or physical stock.
 
-## Application Architecture
+Instead of walking from booth to booth looking for an available agent, customers can submit a request and connect with nearby agents before travelling. Agents, in turn, get a workspace to manage their daily operations, including balances, products, inventory, transactions and expenses.
 
-* **Backend (`server.js`):** Node.js / Express HTTP API backed by Supabase PostgreSQL (`@supabase/supabase-js`) and CAIMEx AI (`https://api.caimex.ai/v1` with model `caimex/auto`).
-* **Frontend (`public/index.html`):** Single-page web interface using Leaflet maps (`leaflet`) for client/agent location pinning and booth discovery, plus client and agent workspace screens.
-* **Database Schema & Reset Scripts (`supabase/schema.sql`, `supabase/reset_and_setup.sql`):** PostgreSQL tables, indexes, commission rules, and Row Level Security (RLS) policies in schema `public`.
-* **Automated Tests (`tests/financial.test.js`):** Node test runner (`node --test`) suite verifying key/ID normalization, stock isolation, historical transaction snapshots, currency separation, idempotency/failure guards, and schema/CAIMEx references.
+The platform supports **USD and ZiG** and integrates **CAIMEx AI** to assist with customer requests, transaction recording and financial reporting.
 
-## Features and Workflows
+---
 
-* **Customer Service Discovery & Live Request Tracking:** Clients submit service requests (cash-out, cash-in, airtime, new line registration, SIM replacement, or airtime wholesale) using typed location, GPS, or a map pin. Requests are routed to the nearest online agents offering that service, with live polling for agent offers, unavailability notices, directions notifications, cancellation, and completion.
-* **Agent Registration, Authentication & Multitasking Workspace:** Agents register with booth details, services, and a confirmed map/GPS pin to receive a one-time generated private code, then sign in with phone number and private code to manage incoming requests, balances, transactions, reports, inventory, and products/services.
-* **Cash & EcoCash Float Control:** Tracks `physical_cash` and `ecocash_float` per agent and currency (`USD` and `ZiG`), recording opening balances and reconciliations in `balance_ledger`.
+## Table of Contents
 
-## Products & Services Configuration
+- [What GREP Services Does](#what-grep-services-does)
+- [How It Works](#how-it-works)
+- [CAIMEx AI Integration](#caimex-ai-integration)
+- [Technology Stack](#technology-stack)
+- [Database Structure](#database-structure)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [GitHub Codespaces](#github-codespaces)
+- [Running Tests](#running-tests)
+- [Security](#security)
+- [Future Improvements](#future-improvements)
 
-* `public.products_services` is the authoritative source for configured products and services (`id`, `agent_id`, `kind`, `item_type`, `item_key`, `name`, `description`, `currency`, `unit_cost`, `sell_price`, `is_active`, `created_at`, `updated_at`).
-* Separate denominations (such as separate airtime denominations or different currencies) are stored as distinct entries per agent, type, normalized `item_key`, and currency (`USD` or `ZiG`).
-* Creating or updating a physical product provisions a zero-balance `inventory` row for that `product_id` (without overwriting existing stock balances).
-* `public.agent_pricing` remains in the schema for compatibility with legacy readers, while `products_services` serves as the authoritative catalogue for product/service pricing and availability.
+---
 
-## Inventory and Stock Movement Management
+## What GREP Services Does
 
-* `public.inventory` tracks physical stock balances linked per agent and `product_id` (`unique (agent_id, product_id)`), keeping denominations and items isolated from one another.
-* `public.stock_movements` records auditable stock history (`opening`, `stock_in`, `sale`, `adjustment`) with `quantity_delta`, `resulting_stock`, `reference_note`, `transaction_id`, and `created_at`.
-* Recording stock received in the Inventory tab increments stock for the selected product and appends a `stock_movements` entry; form inputs are cleared after a successful save and preserved if validation or submission fails.
+### For Customers
 
-## Transactions and Financial Calculations
+Customers can use GREP Services to:
 
-* Confirmed transactions are stored in `public.transactions` with line-item snapshots in `public.transaction_items` so later price updates in `products_services` do not alter historical transaction profit or earnings snapshots.
-* Financial breakdowns separate agent commission, product profit, customer fees, net agent earnings, and IMTT (`imtt_amount`, tracked separately from agent profit) by currency (`USD` and `ZiG`).
-* `/api/agent/transactions` validates balance and stock sufficiency before writing, supports idempotency keys (`idempotency_key` or `x-idempotency-key`) to prevent duplicate submissions, and rolls back/compensates balance or transaction writes if a subsequent step fails.
+- **Find nearby agents** offering the service they need.
+- Submit requests using a typed location, GPS or an interactive map.
+- Request **cash-in, cash-out, airtime, SIM registration, SIM replacement or wholesale airtime**.
+- Get matched with up to **three nearby online agents** offering the requested service.
+- Receive availability offers or explanations when an agent cannot fulfil a request.
+- Get directions to a selected agent and receive request updates.
+- Cancel or complete a request.
 
-## CAIMEx Integration
+### For Agents
 
-* All AI features use the CAIMEx API endpoint (`https://api.caimex.ai/v1/chat/completions`), model (`caimex/auto` by default via `CAIMEX_MODEL`), and `CAIMEX_API_KEY`.
-* CAIMEx powers client request intent parsing, agent operational capability checks/responses (`/api/agent/ai-operational-assist`), natural-language transaction parsing (`/api/agent/ai-parse-transaction`), and all-time financial reporting / expense draft preparation (`/api/agent/ai-report`).
-* AI enquiries read agent-scoped records without inventing prices or mutating stock or balances; operational expenses are saved only after explicit confirmation via `/api/agent/expenses`.
+Agents get a workspace to manage their booth operations, including:
 
-## Supabase Database Setup
+- Agent registration and private-code authentication.
+- Booth location and services configuration.
+- **USD and ZiG physical cash balances.**
+- **EcoCash float management.**
+- Product and service pricing.
+- Physical stock balances and stock movement history.
+- Transaction recording and confirmation.
+- Commission, product profit and IMTT tracking.
+- Operational expenses and financial reports.
+- CAIMEx AI assistance.
 
-1. Open your existing Supabase project in the Supabase SQL Editor.
-2. To wipe existing application tables/test records and create the clean schema in one run, copy and execute `supabase/reset_and_setup.sql`.
-3. To inspect or apply the non-destructive table/policy definitions, refer to `supabase/schema.sql`.
+---
 
-## Environment Variables
+## How It Works
 
-Create a `.env` file (or configure secrets in your deployment/Codespaces environment) based on `.env.example`:
+GREP Services connects customers with nearby agents through a request-and-response process.
 
-* `SUPABASE_URL` — Your existing Supabase project URL.
-* `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANON_KEY`) — Public/publishable Supabase key.
-* `SUPABASE_SERVICE_ROLE_KEY` — Server-side Supabase service role key.
-* `CAIMEX_API_KEY` — API key for `https://api.caimex.ai/v1`.
-* `CAIMEX_BASE_URL` — Optional override (defaults to `https://api.caimex.ai/v1`).
-* `CAIMEX_MODEL` — Optional override (defaults to `caimex/auto`).
-* `PORT` — Optional HTTP port (defaults to `3000`).
+1. **Customer submits a request:** The customer selects the service they need and shares their location using GPS, a typed area or a map pin.
+2. **Nearby agents are identified:** The application finds suitable online agents offering that service and routes the request to up to three nearby agents.
+3. **Agents respond:** Agents provide the amount or stock they can offer, or explain why they cannot fulfil the request.
+4. **Customer selects an agent:** The customer chooses an available booth and requests directions.
+5. **Agent is notified:** The selected agent receives an update that the customer is on the way.
 
-## GitHub Codespaces Setup
+On the agent side, the workspace brings together the information needed to manage daily booth operations. Product pricing is configured separately from physical stock, while confirmed transactions update the relevant financial and inventory records.
 
-1. Open the existing repository in GitHub Codespaces.
-2. Add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `CAIMEX_API_KEY` in GitHub Codespaces secrets (or a local `.env` file excluded from version control).
-3. Run `npm install` and `npm start` (or `node server.js`).
+---
 
-## Installation and Running Instructions
+## CAIMEx AI Integration
+
+CAIMEx AI is integrated into GREP Services as an operational and financial assistant.
+
+It supports the following workflows:
+
+| Feature | What it does |
+|---|---|
+| **Request interpretation** | Understands customer requests written in natural language, including supported local-language input. |
+| **Availability checks** | Assists in checking cash, EcoCash float, configured services and physical stock. |
+| **Transaction recording** | Converts written transaction descriptions into structured entries for agent review. |
+| **Financial reporting** | Allows agents to ask questions about their financial history using everyday language. |
+| **Expense preparation** | Interprets expense descriptions and prepares entries for confirmation. |
+
+### How AI and Financial Processing Work Together
+
+AI handles language interpretation and prepares information for the agent. Actual financial calculations, stock changes and transaction records are controlled by the backend.
+
+This separation is important:
+
+- AI enquiries do not automatically deduct cash, float or stock.
+- Prices and availability are based on the agent's configured records.
+- Transactions require review and confirmation before being recorded.
+- Expenses are saved only after explicit confirmation.
+- Financial calculations are handled by backend logic rather than relying on AI-generated arithmetic.
+
+All AI features use the **CAIMEx API**, with `caimex/auto` as the default model.
+
+**API Base URL:** `https://api.caimex.ai/v1`
+
+**Model:** `caimex/auto`
+
+---
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| **Backend** | Node.js, Express.js |
+| **Frontend** | HTML5, CSS3, JavaScript |
+| **Database** | Supabase PostgreSQL |
+| **Database client** | `@supabase/supabase-js` |
+| **AI integration** | CAIMEx AI API |
+| **Maps** | Leaflet, OpenStreetMap |
+| **Location services** | Browser Geolocation API |
+| **Testing** | Node.js built-in test runner |
+| **Development** | GitHub, GitHub Codespaces |
+
+---
+
+## Database Structure
+
+GREP Services uses **Supabase PostgreSQL** to store agent information, customer requests, financial records, products, inventory and transaction history.
+
+### Main Database Tables
+
+| Table | Purpose |
+|---|---|
+| `agents` | Agent accounts and booth information. |
+| `agent_services` | Services offered by each agent. |
+| `products_services` | Product and service catalogue, pricing and currencies. |
+| `inventory` | Current physical stock balances. |
+| `stock_movements` | History of stock received, sales and adjustments. |
+| `financial_balances` | Agent cash and EcoCash float balances. |
+| `balance_ledger` | Records of financial balance movements. |
+| `transactions` | Confirmed transactions. |
+| `transaction_items` | Transaction line items and historical price details. |
+| `expenses` | Operational expenses. |
+| `client_requests` | Customer service requests. |
+| `request_updates` | Request progress and status changes. |
+| `notifications` | Customer and agent notifications. |
+
+The database schema and setup scripts are maintained in the `supabase/` directory.
+
+### Products and Services
+
+The `products_services` table is the main catalogue for product and service configuration.
+
+It stores information such as:
+
+- Product or service name.
+- Product type and reference.
+- Currency.
+- Unit cost and selling price.
+- Description.
+- Active or inactive status.
+
+Different products are stored separately. For example, **$1, $5 and $10 airtime denominations** each have their own catalogue entry.
+
+The `agent_pricing` table remains in the schema for compatibility with older application code, while `products_services` serves as the authoritative catalogue.
+
+### Inventory and Stock Movements
+
+Product configuration and physical stock are managed separately.
+
+- `products_services` stores product details and pricing.
+- `inventory` stores the current quantity available for each product.
+- `stock_movements` records changes to physical stock.
+
+When an agent records newly received stock, the inventory balance is updated and a corresponding movement is recorded.
+
+Each physical product is linked through its `product_id`, allowing different denominations and products to maintain independent balances.
+
+### Financial Records and Transactions
+
+GREP Services handles **USD and ZiG independently** throughout its financial records.
+
+The financial breakdown distinguishes between:
+
+- Agent commission.
+- Product profit.
+- Customer fees.
+- Net agent earnings.
+- IMTT, tracked separately from agent profit.
+
+Confirmed transactions retain historical line-item price information. This means changing a catalogue price does not rewrite the prices used in previously recorded transactions.
+
+The backend also validates relevant balances and stock before saving transactions. Idempotency checks help prevent duplicate submissions.
+
+---
+
+## Project Structure
+
+```text
+GREP-SERVICES-v8/
+│
+├── public/
+│   └── index.html
+│
+├── supabase/
+│   ├── schema.sql
+│   └── reset_and_setup.sql
+│
+├── tests/
+│   └── financial.test.js
+│
+├── server.js
+├── package.json
+├── .env.example
+└── README.md
+```
+
+---
+
+## Getting Started
+
+### Requirements
+
+Before running the application, make sure you have:
+
+- **Node.js** installed.
+- **npm** (included with Node.js).
+- A Supabase project.
+- A CAIMEx API key.
+- Git, if you are cloning the repository locally.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/nerveray0-cmd/GREP-SERVICES-v8.git
+
+cd GREP-SERVICES-v8
+```
+
+### 2. Install Dependencies
 
 ```bash
 npm install
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file in the project root using `.env.example` as a guide.
+
+Add the following configuration:
+
+```env
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+
+CAIMEX_API_KEY=your_caimex_api_key
+CAIMEX_BASE_URL=https://api.caimex.ai/v1
+CAIMEX_MODEL=caimex/auto
+
+PORT=3000
+```
+
+**Important:**
+
+- Keep `SUPABASE_SERVICE_ROLE_KEY` and `CAIMEX_API_KEY` on the server.
+- Never expose private keys in frontend code.
+- Never commit your `.env` file to GitHub.
+- Use your actual project credentials instead of the example values above.
+
+### 4. Set Up the Database
+
+1. Open your Supabase project.
+2. Navigate to the **SQL Editor**.
+3. Review `supabase/reset_and_setup.sql` before executing it.
+4. Run the script only if you intend to reset the application tables and their existing records.
+
+**Warning:** `reset_and_setup.sql` is a destructive reset script. It removes existing application tables and records covered by the script before creating the new schema.
+
+For schema definitions, indexes and policies, refer to `supabase/schema.sql`.
+
+### 5. Start the Application
+
+```bash
 npm start
 ```
 
-## Testing Instructions
+The application uses port `3000` by default, unless another port is configured through the `PORT` environment variable.
+
+Open the application in your browser:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## GitHub Codespaces
+
+GREP Services can also be developed and tested using GitHub Codespaces.
+
+1. Open the repository on GitHub.
+2. Launch a Codespace.
+3. Configure the required Codespaces secrets.
+4. Open the terminal.
+5. Install the dependencies:
+
+   ```bash
+   npm install
+   ```
+
+6. Start the application:
+
+   ```bash
+   npm start
+   ```
+
+7. Open the forwarded application port.
+
+The application requires the same Supabase and CAIMEx environment variables when running in Codespaces.
+
+---
+
+## Running Tests
+
+The project includes a test suite for important financial and inventory operations.
+
+Run the following commands from the project root:
+
+**Check server syntax:**
 
 ```bash
 node --check server.js
+```
+
+**Run the financial tests:**
+
+```bash
 node --test tests/financial.test.js
 ```
 
-## Security Considerations
+---
 
-* Never commit `.env`, API keys (`CAIMEX_API_KEY`), or `SUPABASE_SERVICE_ROLE_KEY` to source control or include them in distribution archives.
-* Agent private codes are stored as SHA-256 hashes and verified using `crypto.timingSafeEqual`; agent endpoints require authentication and enforce `agent_id` ownership checks.
-* Row Level Security (RLS) is enabled on application tables in `supabase/reset_and_setup.sql` and `supabase/schema.sql`.
+## Security
+
+GREP Services handles financial and location-related information, making access control and data integrity important parts of the application.
+
+The implementation includes:
+
+- **Private-code protection:** Agent private codes are stored as SHA-256 hashes rather than plain text.
+- **Timing-safe comparison:** Private-code verification uses `crypto.timingSafeEqual`.
+- **Agent access control:** Protected agent endpoints require authentication and enforce agent ownership checks.
+- **Database security:** Row Level Security (RLS) policies are defined in the Supabase setup scripts.
+- **Server-side secrets:** Sensitive API keys are kept in environment variables.
+- **Financial validation:** Balance and inventory updates are validated by the backend.
+- **Duplicate transaction protection:** Idempotency checks help prevent repeated transaction submissions.
+
+---
+
+## Future Improvements
+
+There are several areas we would like to develop further:
+
+- **Offline-first support:** Allow requests and transactions to be queued when mobile data connectivity is unreliable.
+- **End-of-day reconciliation:** Improve daily financial summaries and reconciliation.
+- **Multi-booth management:** Support agents managing multiple booth locations.
+- **Operational analytics:** Expand reporting and provide better visibility into booth performance.
+
+---
+
+## Repository
+
+**GitHub:** [GREP Services v8](https://github.com/nerveray0-cmd/GREP-SERVICES-v8)
+
+GREP Services is being developed for the Zimbabwean mobile money and agent services environment, with a focus on making it easier for customers to find available agents and for agents to manage their daily operations.

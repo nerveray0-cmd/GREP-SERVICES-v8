@@ -1,0 +1,16 @@
+{
+  "name": "grep-services",
+  "version": "8.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GREP Services — Mobile Money & Agent Liquidity Platform powered by Supabase and CAIMEx AI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "NODE_ENV=test node --test tests/financial.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "express": "^4.21.2"
+  }
+}
